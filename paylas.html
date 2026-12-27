@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paylaş · suaterdem</title>
+<style>body{margin:0 auto;max-width:520px;padding:18px;background:#F7F6F2;color:#141414;font:17px/1.6 Georgia,serif;text-align:center}
+canvas{max-width:100%;border:1px solid #D9DCDD}a,button{display:inline-block;margin:8px;font:inherit;color:#1F45C7;background:none;border:0;cursor:pointer}</style></head><body>
+<div id="alan">Hazırlanıyor…</div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbwQvHB2HcJYsHVIEFojLyPpVj1LQIHEqz_cz4dKopm8dDVnJcdTmFj50ItHgJi2aH48WA/exec', SITE='https://www.suaterdem.com.tr';
+
+function ciz(p){
+  const c=document.createElement('canvas'),x=c.getContext('2d'),G=1080,F='38px Georgia,serif';
+  x.font=F;const satirlar=[];
+  p.metin.split('\n').forEach(par=>{let s='';par.split(' ').forEach(k=>{
+    if(s&&x.measureText(s+' '+k).width>G-180){satirlar.push(s);s=k}else s=s?s+' '+k:k});satirlar.push(s)});
+  c.width=G;c.height=Math.max(1080,satirlar.length*58+360);
+  x.fillStyle='#F7F6F2';x.fillRect(0,0,G,c.height);
+  // yarı saydam, tekrarlı filigran (metnin arkasında)
+  x.save();x.rotate(-Math.PI/8);x.font='44px Georgia,serif';x.fillStyle='rgba(20,20,20,.09)';
+  for(let y=-200;y<c.height+600;y+=170)for(let i=-c.height;i<G+200;i+=330)x.fillText('@suaterdem',i+(y%340?160:0),y);
+  x.restore();
+  x.fillStyle='#141414';x.font='600 46px Georgia,serif';x.fillText(p.baslik,90,130);
+  x.font=F;satirlar.forEach((s,i)=>x.fillText(s,90,220+i*58));
+  x.fillStyle='#1F45C7';x.fillText('@suaterdem',90,c.height-70);
+  return c;
+}
+
+fetch(API).then(r=>r.json()).then(v=>{
+  const p=v.icerik.find(i=>i.id===new URLSearchParams(location.search).get('id'));
+  if(!p){alan.textContent='İçerik bulunamadı.';return}
+  const url=p.bolum==='muzik'&&p.link?p.link:p.bolum==='oyku'&&p.link?p.link:SITE;
+  const yazi=p.baslik+' · Suat Erdem';
+  alan.textContent='';
+  const ekle=(ad,href)=>{const a=document.createElement('a');a.textContent=ad;a.href=href;a.target='_blank';alan.append(a);return a};
+  let dosya;
+  if(p.bolum==='siir'||p.bolum==='blog'){
+    const c=ciz(p);alan.append(c,document.createElement('br'));
+    c.toBlob(b=>{dosya=new File([b],'suaterdem.png',{type:'image/png'});ekle('Görseli indir',URL.createObjectURL(b)).download='suaterdem.png'});
+  } else alan.append(Object.assign(document.createElement('h2'),{textContent:p.baslik}));
+  if(navigator.share){
+    const d=document.createElement('button');d.textContent='Uygulama seç ve paylaş';
+    d.onclick=()=>{const veri={title:yazi,text:yazi+' '+url};
+      if(dosya&&navigator.canShare&&navigator.canShare({files:[dosya]}))veri.files=[dosya];else veri.url=url,veri.text=yazi;
+      navigator.share(veri).catch(()=>{})};
+    alan.append(d,document.createElement('br'));
+  }
+  const u=encodeURIComponent(url),t=encodeURIComponent(yazi);
+  ekle('WhatsApp','https://wa.me/?text='+t+'%20'+u);
+  ekle('X','https://twitter.com/intent/tweet?text='+t+'&url='+u);
+  ekle('Facebook','https://www.facebook.com/sharer/sharer.php?u='+u);
+  ekle('Telegram','https://t.me/share/url?url='+u+'&text='+t);
+}).catch(()=>alan.textContent='Yüklenemedi. Sayfayı yenileyin.');
+</script></body></html>
