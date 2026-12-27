@@ -30,13 +30,22 @@ fetch(API).then(r=>r.json()).then(v=>{
   const yazi=p.baslik+' · Suat Erdem';
   alan.textContent='';
   const ekle=(ad,href)=>{const a=document.createElement('a');a.textContent=ad;a.href=href;a.target='_blank';alan.append(a);return a};
-  let dosya;
+  let dosya,d;
   if(p.bolum==='siir'||p.bolum==='blog'){
     const c=ciz(p);alan.append(c,document.createElement('br'));
     c.toBlob(b=>{dosya=new File([b],'suaterdem.png',{type:'image/png'});ekle('Görseli indir',URL.createObjectURL(b)).download='suaterdem.png'});
-  } else alan.append(Object.assign(document.createElement('h2'),{textContent:p.baslik}));
+  } else {
+    const h=Object.assign(document.createElement('h2'),{textContent:p.baslik});alan.append(h);
+    if(p.gorsel)fetch(API+'?kapak='+encodeURIComponent(p.id)).then(r=>r.json()).then(k=>{
+      dosya=new File([Uint8Array.from(atob(k.veri),c=>c.charCodeAt(0))],k.tip.includes('png')?'kapak.png':'kapak.jpg',{type:k.tip});
+      const adres=URL.createObjectURL(dosya);
+      h.after(Object.assign(document.createElement('img'),{src:adres,alt:p.baslik,style:'display:block;margin:auto;max-width:70%'}));
+      ekle('Kapağı indir',adres).download=dosya.name;
+    }).catch(()=>{}).finally(()=>{if(d){d.disabled=false;d.textContent='Uygulama seç ve paylaş'}});
+  }
   if(navigator.share){
-    const d=document.createElement('button');d.textContent='Uygulama seç ve paylaş';
+    d=document.createElement('button');d.textContent='Uygulama seç ve paylaş';
+    if(p.gorsel&&p.bolum==='oyku'){d.disabled=true;d.textContent='Kapak hazırlanıyor…'}
     d.onclick=()=>{const veri={title:yazi,text:yazi+' '+url};
       if(dosya&&navigator.canShare&&navigator.canShare({files:[dosya]}))veri.files=[dosya];else veri.url=url,veri.text=yazi;
       navigator.share(veri).catch(()=>{})};
