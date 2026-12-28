@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paylaş · suaterdem</title>
-<style>body{margin:0 auto;max-width:520px;padding:18px;background:#F7F6F2;color:#141414;font:17px/1.6 Georgia,serif;text-align:center}
-canvas{max-width:100%;border:1px solid #D9DCDD}a,button{display:inline-block;margin:8px;font:inherit;color:#1F45C7;background:none;border:0;cursor:pointer}</style></head><body>
+<style>body{margin:0 auto;max-width:520px;padding:18px;background:#FBF1E1;color:#1C1212;font:17px/1.6 Georgia,serif;text-align:center}
+canvas{max-width:100%;border:1px solid #E8D5BC}a,button{display:inline-block;margin:8px;font:inherit;color:#C4301C;background:none;border:0;cursor:pointer}</style></head><body>
 <div id="alan">Hazırlanıyor…</div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbwQvHB2HcJYsHVIEFojLyPpVj1LQIHEqz_cz4dKopm8dDVnJcdTmFj50ItHgJi2aH48WA/exec', SITE='https://www.suaterdem.com.tr';
@@ -12,14 +12,14 @@ function ciz(p){
   p.metin.split('\n').forEach(par=>{let s='';par.split(' ').forEach(k=>{
     if(s&&x.measureText(s+' '+k).width>G-180){satirlar.push(s);s=k}else s=s?s+' '+k:k});satirlar.push(s)});
   c.width=G;c.height=Math.max(1080,satirlar.length*58+360);
-  x.fillStyle='#F7F6F2';x.fillRect(0,0,G,c.height);
+  x.fillStyle='#FBF1E1';x.fillRect(0,0,G,c.height);
   // yarı saydam, tekrarlı filigran (metnin arkasında)
-  x.save();x.rotate(-Math.PI/8);x.font='44px Georgia,serif';x.fillStyle='rgba(20,20,20,.09)';
+  x.save();x.rotate(-Math.PI/8);x.font='44px Georgia,serif';x.fillStyle='rgba(28,18,18,.09)';
   for(let y=-200;y<c.height+600;y+=170)for(let i=-c.height;i<G+200;i+=330)x.fillText('@suaterdem',i+(y%340?160:0),y);
   x.restore();
-  x.fillStyle='#141414';x.font='600 46px Georgia,serif';x.fillText(p.baslik,90,130);
+  x.fillStyle='#1C1212';x.font='600 46px Georgia,serif';x.fillText(p.baslik,90,130);
   x.font=F;satirlar.forEach((s,i)=>x.fillText(s,90,220+i*58));
-  x.fillStyle='#1F45C7';x.fillText('@suaterdem',90,c.height-70);
+  x.fillStyle='#C4301C';x.fillText('@suaterdem',90,c.height-70);
   return c;
 }
 
